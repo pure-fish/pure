@@ -29,7 +29,6 @@ function after_all
         $cgroup_namespace
     set --erase cgroup_namespace
     set --erase namespace
-    set --erase called
 end
 
 before_each
