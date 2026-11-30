@@ -28,7 +28,6 @@ end
 
 function after_all
     _clean_all_mocks
-    set --erase fish_private_mode
 end
 
 before_each
