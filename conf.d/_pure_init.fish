@@ -48,8 +48,6 @@ end
 function _pure_uninstall --on-event pure_uninstall \
     --description 'Fisher handler pure prompt is uninstalled'
 
-    rm -f $_pure_root/conf.d/pure.fish
-
     # erase existing fish_prompt and fish_title to default
     functions --erase fish_prompt
     functions --erase fish_title
@@ -72,11 +70,6 @@ function _pure_uninstall --on-event pure_uninstall \
         cat $__fish_data_dir/functions/fish_title.fish \
             | tee $__fish_config_dir/functions/fish_title.fish \
             | source
-    end
-
-    # delete _pure* files
-    for file in $_pure_root/{functions,conf.d}/_pure_*
-        rm -f $file
     end
 
     # erase _pure* variables

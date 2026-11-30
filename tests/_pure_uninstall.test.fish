@@ -65,17 +65,6 @@ before_each
 ) $status -eq $SUCCESS
 
 before_each
-@test "init/_pure_uninstall: remove pure-related files" (
-    source $__fish_config_dir/conf.d/_pure_init.fish
-    touch $__fish_config_dir/functions/_pure_foo
-    touch $__fish_config_dir/conf.d/_pure_bar
-
-    _pure_uninstall
-
-    count $__fish_config_dir/{functions,conf.d}/_pure_*
-) = $NONE
-
-before_each
 @test "init/_pure_uninstall: preserve user's fish_greeting if not pointing to pure" (
     source $__fish_config_dir/conf.d/_pure_init.fish
     # Create a symlink to a non-pure path
@@ -111,12 +100,11 @@ if not test -d /etc/nix # skip on NixOS
     before_each
     @test "init/_pure_uninstall: remove pure-related functions" (
     source $__fish_config_dir/conf.d/_pure_init.fish
-    function _pure_foo; end
 
     _pure_uninstall
 
-    functions --names --all | string match --all --entire '_pure' | count
-) = $NONE
+    functions --query _pure _pure_install _pure_update _pure_uninstall
+) $status -eq 4
 end
 
 after_all
