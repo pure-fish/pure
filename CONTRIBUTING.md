@@ -9,6 +9,10 @@ Specify the [`FISH_VERSION`][fish-releases] you want, and the `CMD` executed by 
     make build-pure-on FISH_VERSION={{ pure.fish_version }}
     make dev-pure-on FISH_VERSION={{ pure.fish_version }} CMD="fishtape tests/*.test.fish"
 
+!!! info "Fishtape version"
+
+    Tests run with [Fishtape](https://github.com/jorgebucaran/fishtape) `4.1.1`. Each test file runs in a fresh shell with a temporary `HOME`, so use `return`, not `exit`, to end a file early. Update the version in `docker/Dockerfile`, `docker/fish-with-pure.nix` and `.github/workflows/macos.yml` together.
+
 !!! tip "Working with NixOS"
 
     We have targets for `NixOS` called `nix-build-pure-on` and `nix-dev-pure-on`:

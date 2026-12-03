@@ -1,6 +1,8 @@
 # Specify fish version to use during build
 # docker build -t <image> --build-arg FISH_VERSION=<version>
 ARG FISH_VERSION
+# Fishtape version used to run the test suite, override with: --build-arg FISHTAPE_VERSION=<version>
+ARG FISHTAPE_VERSION=4.1.1
 ARG SCREENSHOT_IMAGE=purefish/terminal-screenshot:fish-${FISH_VERSION}
 
 FROM purefish/docker-fish:${FISH_VERSION} AS only-fish
@@ -33,8 +35,12 @@ FROM only-fish AS with-pure-installed
 USER root
 RUN chmod -R 777 /home/nemo
 WORKDIR /home/nemo/.config/fish/pure/
-COPY --chown=nemo:nemo ./ /home/nemo/.config/fish/pure/
 USER nemo
+# Install Fishtape before copying the sources to keep this layer cached
+ARG FISHTAPE_VERSION
+COPY --chown=nemo:nemo ./docker/install-fishtape.fish /tmp/install-fishtape.fish
+RUN fish /tmp/install-fishtape.fish ${FISHTAPE_VERSION}
+COPY --chown=nemo:nemo ./ /home/nemo/.config/fish/pure/
 
 # Use prebuilt purefish/terminal-screenshot image to provide screenshot capabilities
 # Override version using: --build-arg SCREENSHOT_IMAGE=purefish/terminal-screenshot:fish-4.0.2
@@ -43,6 +49,8 @@ FROM ${SCREENSHOT_IMAGE} AS with-terminal-screenshot-installed
 USER nemo
 WORKDIR /home/nemo/.config/fish/pure/
 COPY --from=with-pure-installed /home/nemo/.config/fish/pure/ /home/nemo/.config/fish/pure/
+ARG FISHTAPE_VERSION
+RUN fish ./docker/install-fishtape.fish ${FISHTAPE_VERSION}
 RUN git config --global --add safe.directory /home/nemo/.config/fish/pure
 
 ENTRYPOINT ["fish", "-c"]
