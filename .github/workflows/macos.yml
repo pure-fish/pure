@@ -35,10 +35,10 @@ jobs:
           | source \
           && fisher install \
             jorgebucaran/fisher \
-            jorgebucaran/fishtape \
+            jorgebucaran/fishtape@4.1.1 \
             ./ # pure workspace
         shell: fish {0}
 
       - name: Run Tests
-        run: fish --version && fishtape tests/*.test.fish
+        run: fish --version && fishtape --version && fishtape tests/*.test.fish
         shell: fish {0}
