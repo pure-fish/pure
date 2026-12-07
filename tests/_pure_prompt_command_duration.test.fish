@@ -1,6 +1,4 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/_pure_format_time.fish
-source (status dirname)/../functions/_pure_prompt_command_duration.fish
 @echo (_print_filename (status filename))
 
 

@@ -1,6 +1,4 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/_pure_is_single_line_prompt.fish
-source (status dirname)/../functions/_pure_print_prompt_rows.fish
 @echo (_print_filename (status filename))
 
 

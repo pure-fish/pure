@@ -1,5 +1,4 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/_pure_prompt_exit_status.fish
 @echo (_print_filename (status filename))
 
 function before_each

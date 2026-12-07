@@ -1,6 +1,4 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/_pure_set_default.fish
-source (status dirname)/../functions/_pure_prompt_aws_profile.fish
 @echo (_print_filename (status filename))
 
 function before_each

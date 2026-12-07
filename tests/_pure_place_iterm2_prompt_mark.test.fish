@@ -1,5 +1,4 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/_pure_place_iterm2_prompt_mark.fish
 @echo (_print_filename (status filename))
 
 

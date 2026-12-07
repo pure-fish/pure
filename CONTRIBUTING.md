@@ -11,7 +11,7 @@ Specify the [`FISH_VERSION`][fish-releases] you want, and the `CMD` executed by 
 
 !!! info "Fishtape version"
 
-    Tests run with [Fishtape](https://github.com/jorgebucaran/fishtape) `4.1.1`. Each test file runs in a fresh shell with a temporary `HOME`, so use `return`, not `exit`, to end a file early. Update the version in `docker/Dockerfile`, `docker/fish-with-pure.nix` and `.github/workflows/macos.yml` together.
+    Tests run with [Fishtape](https://github.com/jorgebucaran/fishtape) `4.1.1`. Each test file runs in a fresh shell with a temporary `HOME`, so use `return`, not `exit`, to end a file early. Fishtape autoloads `functions/` and sources `conf.d/`, so test files don't need to `source` them. Update the version in `docker/Dockerfile`, `docker/fish-with-pure.nix` and `.github/workflows/macos.yml` together.
 
 !!! tip "Working with NixOS"
 

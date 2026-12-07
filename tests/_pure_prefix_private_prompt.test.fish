@@ -1,6 +1,5 @@
 source (status dirname)/fixtures/constants.fish
 source (status dirname)/mocks/spectra.fish
-source (status dirname)/../functions/_pure_prefix_private_prompt.fish
 @echo (_print_filename (status filename))
 
 function before_each

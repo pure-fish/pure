@@ -1,8 +1,5 @@
 source (status dirname)/fixtures/constants.fish
 source (status dirname)/mocks/spectra.fish
-source (status dirname)/../functions/_pure_is_single_line_prompt.fish
-source (status dirname)/../functions/_pure_prompt_beginning.fish
-source (status dirname)/../functions/_pure_prompt_new_line.fish
 @echo (_print_filename (status filename))
 
 
