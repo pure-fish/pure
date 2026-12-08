@@ -47,7 +47,7 @@ end
     git add missing-on-upstream.txt
     git commit --quiet --message='missing on upstream'
 
-    set --universal pure_symbol_git_unpushed_commits '^'
+    set --global pure_symbol_git_unpushed_commits '^'
 
     _pure_prompt_git_pending_commits
 ) = '^'
@@ -63,8 +63,8 @@ end
     git add missing-on-upstream-2.txt
     git commit --quiet --message='second commit: missing on upstream'
 
-    set --universal pure_show_numbered_git_indicator true
-    set --universal pure_symbol_git_unpushed_commits '^'
+    set --global pure_show_numbered_git_indicator true
+    set --global pure_symbol_git_unpushed_commits '^'
 
     _pure_prompt_git_pending_commits
 ) = '^2'
@@ -79,7 +79,7 @@ end
 
     git reset --hard --quiet HEAD~1
 
-    set --universal pure_symbol_git_unpulled_commits 'v'
+    set --global pure_symbol_git_unpulled_commits 'v'
 
     _pure_prompt_git_pending_commits
 ) = v
@@ -97,8 +97,8 @@ end
 
     git reset --hard --quiet HEAD~2
 
-    set --universal pure_show_numbered_git_indicator true
-    set --universal pure_symbol_git_unpulled_commits 'v'
+    set --global pure_show_numbered_git_indicator true
+    set --global pure_symbol_git_unpulled_commits 'v'
 
     _pure_prompt_git_pending_commits
 ) = 'v2'
@@ -141,8 +141,8 @@ end
     git commit --quiet --message='missing on upstream'
 
     _pure_unmock _pure_set_color # enable colors
-    set --universal pure_symbol_git_unpushed_commits '^'
-    set --universal pure_color_git_unpushed_commits cyan
+    set --global pure_symbol_git_unpushed_commits '^'
+    set --global pure_color_git_unpushed_commits cyan
 
     _pure_prompt_git_pending_commits
 ) = (set_color cyan)'^'

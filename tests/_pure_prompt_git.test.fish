@@ -3,21 +3,17 @@ source (status dirname)/fixtures/constants.fish
 
 
 function before_all
-    mkdir -p /tmp/test_pure_prompt_git # prevent conflict between parallel test files
-    and cd /tmp/test_pure_prompt_git
+    mkdir -p $TMPDIR/repo
+    and cd $TMPDIR/repo
 
     _purge_configs
     _disable_colors
 end
 before_all
 
-function after_all
-    rm -rf /tmp/test_pure_prompt_git
-end
-
 
 @test "_pure_prompt_git: fails when git is missing" (
-    set --universal pure_enable_git true
+    set --global pure_enable_git true
     function type  # mock git absence, see https://github.com/fish-shell/fish-shell/issues/5444
         if test "x$argv" = "x-q --no-functions git"
             return $FAILURE
@@ -43,7 +39,7 @@ end
     function _pure_prompt_git_dirty; echo $EMPTY; end
     function _pure_prompt_git_pending_commits; echo $EMPTY; end
 
-    set --universal pure_enable_git true
+    set --global pure_enable_git true
 
     _pure_prompt_git
 ) = master
@@ -53,7 +49,7 @@ end
     function _pure_prompt_git_dirty; echo '*'; end
     function _pure_prompt_git_pending_commits; echo $EMPTY; end
 
-    set --universal pure_enable_git true
+    set --global pure_enable_git true
 
     _pure_prompt_git
 ) = 'master*'
@@ -63,7 +59,7 @@ end
     function _pure_prompt_git_dirty; echo $EMPTY; end
     function _pure_prompt_git_pending_commits; echo 'v'; end
 
-    set --universal pure_enable_git true
+    set --global pure_enable_git true
 
     _pure_prompt_git
 ) = 'master v'
@@ -73,10 +69,7 @@ end
     function _pure_prompt_git_dirty; echo $EMPTY; end
     function _pure_prompt_git_pending_commits; echo $EMPTY; end
 
-    set --universal pure_enable_git false
+    set --global pure_enable_git false
 
     _pure_prompt_git
 ) $status -eq $SUCCESS
-
-
-after_all

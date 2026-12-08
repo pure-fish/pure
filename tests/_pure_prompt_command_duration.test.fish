@@ -17,23 +17,23 @@ before_all
 
 @test "_pure_prompt_command_duration: displays command duration when non-zero" (
     set CMD_DURATION 6053 # in milliseconds
-    set --universal pure_threshold_command_duration 5 # in seconds
+    set --global pure_threshold_command_duration 5 # in seconds
 
     _pure_prompt_command_duration
 ) = 6s
 
 @test "_pure_prompt_command_duration: displays command duration with ms when non-zero" (
     set CMD_DURATION 6053 # in milliseconds
-    set --universal pure_threshold_command_duration 5 # in seconds
-    set --universal pure_show_subsecond_command_duration true
+    set --global pure_threshold_command_duration 5 # in seconds
+    set --global pure_show_subsecond_command_duration true
 
     _pure_prompt_command_duration
 ) = '6.05s'
 
 @test "_pure_prompt_command_duration: displays sub-100ms duration with leading zero" (
     set CMD_DURATION 53 # in milliseconds
-    set --universal pure_threshold_command_duration 0 # in seconds
-    set --universal pure_show_subsecond_command_duration true
+    set --global pure_threshold_command_duration 0 # in seconds
+    set --global pure_show_subsecond_command_duration true
 
     _pure_prompt_command_duration
 ) = '0.05s'

@@ -28,15 +28,15 @@ function _mock_exit_status \
     function_name \
     status_code # response to return
 
-    echo $status_code >/tmp/$function_name.mock_status_code
+    echo $status_code >$TMPDIR/$function_name.mock_status_code
     _backup_before_mocking $function_name
 
     # redefine function to return mock status_code
     function $function_name \
         --description "Mocking $function_name with exit code="$status_code \
         --argument-names status_code
-        echo (status current-function) >/tmp/(status current-function).mock_calls
-        return (command cat /tmp/(status current-function).mock_status_code)
+        echo (status current-function) >$TMPDIR/(status current-function).mock_calls
+        return (command cat $TMPDIR/(status current-function).mock_status_code)
     end
     set --global --append __mocks $function_name
     set --global --append __mocks_backup __backup_$function_nameend
@@ -48,15 +48,15 @@ function _mock_response \
     function_name \
     response # response to return
 
-    echo "$response" >/tmp/$function_name.mock_response
+    echo "$response" >$TMPDIR/$function_name.mock_response
     _backup_before_mocking $function_name
 
     # redefine function to return mock response
     function $function_name \
         --description "Mocking $function_name response" \
         --argument-names mock_response
-        echo (status current-function) >/tmp/(status current-function).mock_calls
-        command cat /tmp/(status current-function).mock_response
+        echo (status current-function) >$TMPDIR/(status current-function).mock_calls
+        command cat $TMPDIR/(status current-function).mock_response
     end
     set --global --append __mocks $function_name
     set --global --append __mocks_backup __backup_$function_name

@@ -24,8 +24,8 @@ end
 
 before_each
 @test "_pure_prompt_k8s: print kubernetes context and namespace when present" (
-    set --universal pure_enable_k8s true
-    set --universal pure_symbol_k8s_prefix "☸"
+    set --global pure_enable_k8s true
+    set --global pure_symbol_k8s_prefix "☸"
 
     _mock kubectl
     _mock_response _pure_k8s_context "my-context"
@@ -36,8 +36,8 @@ before_each
 
 before_each
 @test "_pure_prompt_k8s: print nothing when context is not set" (
-    set --universal pure_enable_k8s true
-    set --universal pure_symbol_k8s_prefix "☸"
+    set --global pure_enable_k8s true
+    set --global pure_symbol_k8s_prefix "☸"
 
     _mock kubectl
     _mock_response _pure_k8s_context $EMPTY
@@ -47,8 +47,8 @@ before_each
 
 before_each
 @test "_pure_prompt_k8s: print default when namespace is not set" (
-    set --universal pure_enable_k8s true
-    set --universal pure_symbol_k8s_prefix '☸'
+    set --global pure_enable_k8s true
+    set --global pure_symbol_k8s_prefix '☸'
 
     _mock_response _pure_k8s_context my-context
     _mock_response kubectl $EMPTY

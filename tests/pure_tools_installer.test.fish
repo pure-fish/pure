@@ -22,13 +22,11 @@ function before_each
     _purge_configs
     _disable_colors
 
-    if is_tests_runner # avoid destroying other user's configuration
-        rm -f $HOME/.config/fish/config.fish
-        touch $HOME/.config/fish/config.fish
-        remove_pure_files
-        remove_fish_prompt_files
-        echo '' >$HOME/.config/fish/config.fish
-    end
+    rm -f $HOME/.config/fish/config.fish
+    touch $HOME/.config/fish/config.fish
+    remove_pure_files
+    remove_fish_prompt_files
+    echo '' >$HOME/.config/fish/config.fish
 end
 
 before_each
@@ -121,80 +119,68 @@ before_each
     [ "$_pure_fresh_session" = true ]
 ) $status -eq $SUCCESS
 
-if is_tests_runner # avoid destroying other user's configuration
-    before_each
-    @test "installer: link configuration and functions to fish config directory" (
-        set install_directory (mktemp --directory)
-        pure_set_pure_install_path "$EMPTY" "$install_directory" >/dev/null
-        mkdir -p $PURE_INSTALL_DIR/{functions,conf.d}/
-        touch $PURE_INSTALL_DIR/functions/fake_prompt.fish
-        touch $PURE_INSTALL_DIR/conf.d/fake_config.fish
+before_each
+@test "installer: link configuration and functions to fish config directory" (
+    set install_directory (mktemp --directory)
+    pure_set_pure_install_path "$EMPTY" "$install_directory" >/dev/null
+    mkdir -p $PURE_INSTALL_DIR/{functions,conf.d}/
+    touch $PURE_INSTALL_DIR/functions/fake_prompt.fish
+    touch $PURE_INSTALL_DIR/conf.d/fake_config.fish
 
-        pure_symlinks_assets >/dev/null
+    pure_symlinks_assets >/dev/null
 
-        set --local active_prompt $FISH_CONFIG_DIR/functions/fake_prompt.fish
-        set --local pure_config $FISH_CONFIG_DIR/conf.d/fake_config.fish
-        test \
-            -r "$active_prompt" -a -L "$active_prompt" \
-            -a -r "$pure_config" -a -L "$pure_config"   # configs and functions are a readable symlink
-    ) $status -eq $SUCCESS
-end
+    set --local active_prompt $FISH_CONFIG_DIR/functions/fake_prompt.fish
+    set --local pure_config $FISH_CONFIG_DIR/conf.d/fake_config.fish
+    test \
+        -r "$active_prompt" -a -L "$active_prompt" \
+        -a -r "$pure_config" -a -L "$pure_config"   # configs and functions are a readable symlink
+) $status -eq $SUCCESS
 
-if is_tests_runner # avoid destroying other user's configuration
-    before_each
-    @test "installation methods: manually (with local installer)" (
-        source (status dirname)/../tools/installer.fish
-        and install_pure >/dev/null
-        for config in $PURE_INSTALL_DIR/conf.d/*
-            source $config
-        end
+before_each
+@test "installation methods: manually (with local installer)" (
+    source (status dirname)/../tools/installer.fish
+    and install_pure >/dev/null
+    for config in $PURE_INSTALL_DIR/conf.d/*
+        source $config
+    end
 
-        set --universal pure_symbol_prompt '>'  # using default ❯ break following tests
-        fish_prompt | string match --entire --quiet '>'
-    ) $status -eq $SUCCESS
-end
+    set --global pure_symbol_prompt '>'  # using default ❯ break following tests
+    fish_prompt | string match --entire --quiet '>'
+) $status -eq $SUCCESS
 
-if is_tests_runner # avoid destroying other user's configuration
-    before_each
-    @test "installation methods: manually (with published installer)" (
-        curl --silent --location git.io/pure-fish --output /tmp/installer.fish
-        and source /tmp/installer.fish
-        and install_pure >/dev/null
+before_each
+@test "installation methods: manually (with published installer)" (
+    curl --silent --location git.io/pure-fish --output /tmp/installer.fish
+    and source /tmp/installer.fish
+    and install_pure >/dev/null
 
-        set --universal pure_symbol_prompt '>'  # using default ❯ break following tests
-        fish_prompt | string match --entire --quiet '>'
-    ) $status -eq $SUCCESS
-end
+    set --global pure_symbol_prompt '>'  # using default ❯ break following tests
+    fish_prompt | string match --entire --quiet '>'
+) $status -eq $SUCCESS
 
-if is_tests_runner # avoid destroying other user's configuration
-    before_each
-    @test "installation methods: with fisher 4.x" (
-        fish -c 'fisher install pure-fish/pure' >/dev/null 2>&1
+before_each
+@test "installation methods: with fisher 4.x" (
+    fish -c 'fisher install pure-fish/pure' >/dev/null 2>&1
 
-        set --universal pure_symbol_prompt '>'  # using default ❯ break following tests
-        fish_prompt | string match --entire --quiet '>'
-    ) $status -eq $SUCCESS
-end
+    set --global pure_symbol_prompt '>'  # using default ❯ break following tests
+    fish_prompt | string match --entire --quiet '>'
+) $status -eq $SUCCESS
 
-if is_tests_runner # avoid destroying other user's configuration
-    # don't move in different file otherwise there is a race conditions
-    before_each
-    @test "_pure_uninstall: handler file is source correctly" (
-        fish -c '\
-            cd $HOME
-            fisher install /tmp/. >/dev/null 2>&1 '\
-        | string match --entire --quiet 'source: Error encountered while sourcing file' \
-    ) $status = $FAILURE
-end
+# don't move in different file otherwise there is a race conditions
+before_each
+@test "_pure_uninstall: handler file is source correctly" (
+    fish -c '\
+        cd $HOME
+        fisher install /tmp/. >/dev/null 2>&1 '\
+    | string match --entire --quiet 'source: Error encountered while sourcing file' \
+) $status = $FAILURE
 
-if is_tests_runner # avoid destroying other user's configuration
-    # don't move in different file otherwise there is a race conditions
-    before_each
-    @test "_pure_uninstall: uninstall handler is executed and remove config" (
-        fish -c "\
-            fisher install /tmp/.pure >/dev/null 2>&1; \
-            fisher remove /tmp/.pure >/dev/null 2>&1; \
-            set --names | grep -c -E '^pure_' \
-        "
-    ) = $NONE
-end
+# don't move in different file otherwise there is a race conditions
+before_each
+@test "_pure_uninstall: uninstall handler is executed and remove config" (
+    fish -c "\
+        fisher install /tmp/.pure >/dev/null 2>&1; \
+        fisher remove /tmp/.pure >/dev/null 2>&1; \
+        set --names | grep -c -E '^pure_' \
+    "
+) = $NONE

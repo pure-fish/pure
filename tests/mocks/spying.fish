@@ -7,7 +7,7 @@ function _spy \
     set --global --append __mocks $function_name # register for cleanup by _clean_all_mocks
 
     function $function_name
-        echo -- (status current-function) $argv >/tmp/(status current-function).mock_calls
+        echo -- (status current-function) $argv >$TMPDIR/(status current-function).mock_calls
     end # spy
 end
 
@@ -19,15 +19,15 @@ end
 #       _has_called foo "--some --option"
 #   )
 function _has_called \
-    --description "check spy method has been called, i.e has written to the /tmp/$function_name.mock_calls" \
+    --description "check spy method has been called, i.e has written to the $TMPDIR/$function_name.mock_calls" \
     --argument-names \
     function_name \
     function_args # arguments to passed to the spy (optional, if not provided will check for any call to the spy)
 
     set --query function_args[1]; or set function_args $function_name # ue
-    if test -r /tmp/$function_name.mock_calls
-        grep -c -q "$function_args" /tmp/$function_name.mock_calls \
-            || printf "DEBUG: %s: received: `%s` expected: `%s`\n\n" (status current-function) (cat /tmp/$spy.mock_calls) $spy # check spy was called
+    if test -r $TMPDIR/$function_name.mock_calls
+        grep -c -q "$function_args" $TMPDIR/$function_name.mock_calls \
+            || printf "DEBUG: %s: received: `%s` expected: `%s`\n\n" (status current-function) (cat $TMPDIR/$spy.mock_calls) $spy # check spy was called
     else
         return $FAILURE
     end

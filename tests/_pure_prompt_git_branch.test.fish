@@ -4,8 +4,8 @@ source (status dirname)/mocks/spectra.fish
 
 
 function before_all
-    mkdir -p /tmp/test_pure_prompt_git_branch # prevent conflict between parallel test files
-    and cd /tmp/test_pure_prompt_git_branch
+    mkdir -p $TMPDIR/repo
+    and cd $TMPDIR/repo
 
     git init --quiet
     git config --local user.email "you@example.com"
@@ -16,10 +16,6 @@ function before_all
 end
 before_all
 
-function after_all
-    rm -rf /tmp/test_pure_prompt_git_branch
-end
-
 
 @test "_pure_prompt_git_branch: show branch name" (
     _pure_prompt_git_branch
@@ -27,9 +23,6 @@ end
 
 @test "_pure_prompt_git_branch: colorize branch name" (
     _pure_unmock _pure_set_color # enable colors
-    set --universal pure_color_git_branch grey
+    set --global pure_color_git_branch grey
     _pure_prompt_git_branch
 ) = (set_color grey)'master'
-
-
-after_all
