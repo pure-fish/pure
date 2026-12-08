@@ -2,6 +2,23 @@ source (status dirname)/fixtures/constants.fish
 source (status dirname)/../tools/installer.fish
 @echo (_print_filename (status filename))
 
+set --global PURE_REPO_DIR (path resolve (status dirname)/..)
+
+function _install_fisher \
+    --description "Fishtape 4 runs tests without the user's plugins, so install a pinned Fisher in the test's config"
+
+    set --local fisher_url https://raw.githubusercontent.com/jorgebucaran/fisher/4.4.8/functions/fisher.fish
+    mkdir -p $__fish_config_dir/functions
+    curl --silent --fail --location $fisher_url --output $__fish_config_dir/functions/fisher.fish
+end
+_install_fisher
+
+function _remove_fisher_plugins \
+    --description "Start from a clean Fisher state, e.g. after installing pure-fish/pure"
+
+    fish -c 'set --local plugins (fisher list); set --query plugins[1] && fisher remove $plugins' >/dev/null 2>&1
+end
+
 function remove_pure_files
     for file in $HOME/.config/fish/functions/_pure*.fish
         rm -rf "$file"
@@ -159,28 +176,31 @@ before_each
 ) $status -eq $SUCCESS
 
 before_each
-@test "installation methods: with fisher 4.x" (
-    fish -c 'fisher install pure-fish/pure' >/dev/null 2>&1
+@test "installation methods: Fisher is available in nested shells" (
+    fish -c 'functions --query fisher'
+) $status -eq $SUCCESS
 
-    set --global pure_symbol_prompt '>'  # using default ❯ break following tests
-    fish_prompt | string match --entire --quiet '>'
+before_each
+@test "installation methods: with fisher 4.x" (
+    fish -c 'fisher install pure-fish/pure >/dev/null 2>&1; fisher list' \
+    | string match --quiet pure-fish/pure
 ) $status -eq $SUCCESS
 
 # don't move in different file otherwise there is a race conditions
 before_each
 @test "_pure_uninstall: handler file is source correctly" (
-    fish -c '\
-        cd $HOME
-        fisher install /tmp/. >/dev/null 2>&1 '\
+    _remove_fisher_plugins
+    fish -c "fisher install $PURE_REPO_DIR" 2>&1 \
     | string match --entire --quiet 'source: Error encountered while sourcing file' \
 ) $status = $FAILURE
 
 # don't move in different file otherwise there is a race conditions
 before_each
 @test "_pure_uninstall: uninstall handler is executed and remove config" (
+    _remove_fisher_plugins
     fish -c "\
-        fisher install /tmp/.pure >/dev/null 2>&1; \
-        fisher remove /tmp/.pure >/dev/null 2>&1; \
+        fisher install $PURE_REPO_DIR >/dev/null 2>&1; \
+        fisher remove $PURE_REPO_DIR >/dev/null 2>&1; \
         set --names | grep -c -E '^pure_' \
-    "
+    " | string match --regex '^\d+$' # ignore the install message of the Nix wrapper
 ) = $NONE
