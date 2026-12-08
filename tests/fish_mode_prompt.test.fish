@@ -1,5 +1,4 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/fish_mode_prompt.fish
 @echo (_print_filename (status filename))
 
 

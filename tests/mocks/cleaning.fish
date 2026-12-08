@@ -24,7 +24,7 @@ end
 
 function _clean_all_spy_calls \
     --description "Clean all spy calls created by `_spy`"
-    for mock_call in /tmp/*.mock_calls
+    for mock_call in $TMPDIR/*.mock_calls
         if test -r $mock_call
             rm -f $mock_call
         end

@@ -1,14 +1,12 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/_pure_prompt_current_folder.fish
-source (status dirname)/../functions/_pure_parse_directory.fish
 @echo (_print_filename (status filename))
 
 
 function before_all
     _purge_configs
     _disable_colors
-    set --universal pure_shorten_prompt_current_directory_length 0
-    set --universal pure_truncate_prompt_current_directory_keeps 0
+    set --global pure_shorten_prompt_current_directory_length 0
+    set --global pure_truncate_prompt_current_directory_keeps 0
 end
 
 function after_all

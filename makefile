@@ -54,7 +54,7 @@ test-pure-on: build-with-pure-installed
 		--name test-pure-on-${FISH_VERSION} \
 		--rm \
 		--tty \
-		pure-${STAGE}-${FISH_VERSION} "fish --version && ${CMD}"
+		pure-${STAGE}-${FISH_VERSION} "fish --version && fishtape --version && ${CMD}"
 
 .PHONY: build-with-pure-installed
 build-with-pure-installed:
@@ -92,7 +92,7 @@ dev-pure-on-nix:
 
 test-pure-on-nix: CMD?=fishtape tests/*.test.fish
 test-pure-on-nix:
-	$(MAKE) dev-pure-on-nix CMD="${CMD}" TTY=
+	$(MAKE) dev-pure-on-nix CMD="fishtape --version && ${CMD}" TTY=
 
 
 build-pure-doc:

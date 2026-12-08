@@ -1,13 +1,12 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/_pure_parse_git_branch.fish
 @echo (_print_filename (status filename))
 
 
 function before_all
     _purge_configs
     _disable_colors
-    mkdir -p /tmp/test_pure_parse_git_branch # prevent conflict between parallel test files
-    cd /tmp/test_pure_parse_git_branch
+    mkdir -p $TMPDIR/repo
+    cd $TMPDIR/repo
 
     git init --quiet
     git config --global user.email "you@example.com"
@@ -15,13 +14,9 @@ function before_all
 end
 before_all
 
-function after_all
-    rm -rf /tmp/test_pure_parse_git_branch
-end
-
 
 @test "_pure_parse_git_branch: returns current branch" (
-    cd /tmp/test_pure_parse_git_branch
+    cd $TMPDIR/repo
 
     _pure_parse_git_branch
 ) = master
@@ -40,6 +35,3 @@ end
 
     _pure_parse_git_branch
 ) = 'master~1'
-
-
-after_all

@@ -1,14 +1,4 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/fish_prompt.fish
-source (status dirname)/../functions/_pure_print_prompt_rows.fish
-source (status dirname)/../functions/_pure_is_single_line_prompt.fish
-
-source (status dirname)/../functions/_pure_prefix_private_prompt.fish
-source (status dirname)/../functions/_pure_prompt_transient.fish
-source (status dirname)/../functions/_pure_prompt_symbol.fish
-source (status dirname)/../functions/_pure_get_prompt_symbol.fish
-source (status dirname)/../functions/_pure_print_prompt.fish
-source (status dirname)/../functions/_pure_string_width.fish
 @echo (_print_filename (status filename))
 
 function before_each
@@ -47,7 +37,7 @@ after_each
 
 before_each
 @test "fish_prompt: print segments" (
-    set --universal pure_enable_single_line_prompt true
+    set --global pure_enable_single_line_prompt true
 
     fish_prompt | string collect --no-trim-newlines
 ) = '/path/ git duration ❯]'
@@ -55,7 +45,7 @@ after_each
 
 before_each
 @test "fish_prompt: change with exit status" (
-    set --universal pure_enable_single_line_prompt true
+    set --global pure_enable_single_line_prompt true
     function _pure_prompt; echo ' fail❯'; end
 
     fish_prompt
@@ -74,14 +64,14 @@ after_each
 
 before_each
 @test "fish_prompt: use 2-lines prompt by default" (
-    set --universal pure_enable_single_line_prompt false
+    set --global pure_enable_single_line_prompt false
     fish_prompt | wc -l | string trim --left # macos prepends spaces
 ) = 1 # see https://github.com/pure-fish/pure/pull/381
 after_each
 
 before_each
 @test "fish_prompt: use 1-line compact-prompt" (
-    set --universal pure_enable_single_line_prompt true
+    set --global pure_enable_single_line_prompt true
 
     fish_prompt | wc -l | string trim --left # macos prepends spaces
 ) = 0 # see https://github.com/pure-fish/pure/pull/381
@@ -89,8 +79,8 @@ after_each
 
 before_each
 @test "fish_prompt: normal prompt when transient mode is disabled (single line)" (
-    set --universal fish_transient_prompt $NONE
-    set --universal pure_enable_single_line_prompt true
+    set --global fish_transient_prompt $NONE
+    set --global pure_enable_single_line_prompt true
 
     fish_prompt | string collect --no-trim-newlines
 ) = '/path/ git duration ❯]'
@@ -98,8 +88,8 @@ after_each
 
 before_each
 @test "fish_prompt: normal prompt when transient mode is disabled (multi lines)" (
-    set --universal fish_transient_prompt $NONE
-    set --universal pure_enable_single_line_prompt false
+    set --global fish_transient_prompt $NONE
+    set --global pure_enable_single_line_prompt false
 
     fish_prompt | string collect --no-trim-newlines
 ) = /path/\ git\ duration\n\ ❯\]
@@ -107,8 +97,8 @@ after_each
 
 before_each
 @test "fish_prompt: does not call _pure_prompt when transient mode is disabled" (
-    set --universal fish_transient_prompt $NONE
-    set --universal pure_symbol_prompt '>'
+    set --global fish_transient_prompt $NONE
+    set --global pure_symbol_prompt '>'
     
     # Override to detect if called
     function _pure_prompt
@@ -121,7 +111,7 @@ after_each
 
 before_each
 @test "fish_prompt: does not call _pure_prompt_transient when transient mode is disabled" (
-    set --universal fish_transient_prompt $NONE
+    set --global fish_transient_prompt $NONE
     _spy _pure_prompt_transient
 
     fish_prompt > /dev/null
@@ -131,8 +121,8 @@ after_each
 
 before_each
 @test "fish_prompt: shows transient prompt (simplified symbol only)" (
-    set --universal fish_transient_prompt $IS_PRESENT
-    set --universal pure_symbol_prompt '>'
+    set --global fish_transient_prompt $IS_PRESENT
+    set --global pure_symbol_prompt '>'
     _mock_response _pure_prompt_ending ']'
 
     fish_prompt --final-rendering
@@ -141,7 +131,7 @@ after_each
 
 before_each
 @test "fish_prompt: call _pure_prompt_transient when transient mode is enabled" (
-    set --universal fish_transient_prompt $IS_PRESENT
+    set --global fish_transient_prompt $IS_PRESENT
     _spy _pure_prompt_transient
 
     fish_prompt --final-rendering  > /dev/null
@@ -152,7 +142,7 @@ after_each
 
 before_each
 @test "fish_prompt: does not call _pure_prompt when transient mode is enabled" (
-    set --universal fish_transient_prompt $IS_PRESENT
+    set --global fish_transient_prompt $IS_PRESENT
     _spy _pure_prompt
 
     fish_prompt --final-rendering > /dev/null
@@ -163,8 +153,8 @@ after_each
 
 before_each
 @test "fish_prompt: normal prompt when transient mode is disabled (single line)" (
-    set --universal fish_transient_prompt $IS_PRESENT
-    set --universal pure_symbol_prompt '>'
+    set --global fish_transient_prompt $IS_PRESENT
+    set --global pure_symbol_prompt '>'
     _mock_response _pure_prompt_ending ']'
 
     echo (

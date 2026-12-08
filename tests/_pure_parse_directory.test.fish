@@ -1,13 +1,12 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/_pure_parse_directory.fish
 @echo (_print_filename (status filename))
 
 
 function before_each
     _purge_configs
     _disable_colors
-    set --universal pure_shorten_prompt_current_directory_length 0
-    set --universal pure_truncate_prompt_current_directory_keeps 0
+    set --global pure_shorten_prompt_current_directory_length 0
+    set --global pure_truncate_prompt_current_directory_keeps 0
 end
 
 function after_each
@@ -37,7 +36,7 @@ before_each
 
 before_each
 @test '_pure_parse_directory: shorten current directory' (
-    set --universal pure_shorten_prompt_current_directory_length 2
+    set --global pure_shorten_prompt_current_directory_length 2
 
     mkdir -p /tmp/current/directory/
     cd /tmp/current/directory/
@@ -48,7 +47,7 @@ after_each
 
 before_each
 @test '_pure_parse_directory: truncate 1, keeps only last directory name from current directory path' (
-    set --universal pure_truncate_prompt_current_directory_keeps 1
+    set --global pure_truncate_prompt_current_directory_keeps 1
 
     mkdir -p /tmp/current/directory/
     cd /tmp/current/directory/
@@ -58,7 +57,7 @@ before_each
 
 before_each
 @test '_pure_parse_directory: truncate n last component from current directory path' (
-    set --universal pure_truncate_prompt_current_directory_keeps 2
+    set --global pure_truncate_prompt_current_directory_keeps 2
 
     mkdir -p /tmp/current/directory/
     cd /tmp/current/directory/
@@ -68,7 +67,7 @@ before_each
 
 before_each
 @test '_pure_parse_directory: truncate 0, keeps full current directory path' (
-    set --universal pure_truncate_prompt_current_directory_keeps 0
+    set --global pure_truncate_prompt_current_directory_keeps 0
 
     mkdir -p /tmp/current/directory/
     cd /tmp/current/directory/

@@ -1,13 +1,24 @@
 with import <nixpkgs> {};
 
 let
+  # Pin Fishtape 4, nixpkgs only packages Fishtape 3 (`fishtape_3`)
+  pinnedFishtape = fishPlugins.fishtape_3.overrideAttrs rec {
+    version = "4.1.1";
+    src = fetchFromGitHub {
+      owner = "jorgebucaran";
+      repo = "fishtape";
+      tag = version;
+      hash = "sha256-kkbAUDPC+PfqzzgLUEwazK70lBjda8XCh22WSg8Ip+Q=";
+    };
+  };
+
   checkScript = ''
     true
   '';
 
   localPure = (fishPlugins.pure.overrideAttrs (old: {
     src = builtins.fetchGit ./.;
-    checkPlugins = [ fishPlugins.fishtape_3 ];
+    checkPlugins = [ pinnedFishtape ];
     buildInputs = (old.buildInputs or []) ++ [ curl ];
 
     # We override after the `buildFishPlugin` wrapper applied its logic,
@@ -22,6 +33,6 @@ in
 # Leveraging https://nixos.org/manual/nixpkgs/stable/#sec-fish-wrapper,
 # we build a `fish` containing our local `pure` plugin.
 (wrapFish {
-  pluginPkgs = [ localPure fishPlugins.fishtape_3 ];
+  pluginPkgs = [ localPure pinnedFishtape ];
   runtimeInputs = [ curl diffutils gnused ];
 })

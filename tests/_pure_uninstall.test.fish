@@ -33,8 +33,8 @@ before_each
     _pure_uninstall
 
     if status list-files functions/fish_prompt.fish > /dev/null # standalone binary Fish ≥4.1.2
-        status get-file functions/fish_prompt.fish > /tmp/fish_prompt.fish
-        diff -q /tmp/fish_prompt.fish $__fish_config_dir/functions/fish_prompt.fish
+        status get-file functions/fish_prompt.fish > $TMPDIR/fish_prompt.fish
+        diff -q $TMPDIR/fish_prompt.fish $__fish_config_dir/functions/fish_prompt.fish
     else
         diff -q {$__fish_data_dir,$__fish_config_dir}/functions/fish_prompt.fish
     end
@@ -47,8 +47,8 @@ before_each
     _pure_uninstall
 
     if status list-files functions/fish_title.fish > /dev/null # standalone binary Fish ≥4.1.2
-        status get-file functions/fish_title.fish > /tmp/fish_title.fish
-        diff -q /tmp/fish_title.fish $__fish_config_dir/functions/fish_title.fish
+        status get-file functions/fish_title.fish > $TMPDIR/fish_title.fish
+        diff -q $TMPDIR/fish_title.fish $__fish_config_dir/functions/fish_title.fish
     else
         diff -q {$__fish_data_dir,$__fish_config_dir}/functions/fish_title.fish
     end

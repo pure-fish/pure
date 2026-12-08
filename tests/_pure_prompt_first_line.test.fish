@@ -1,5 +1,4 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/_pure_prompt_first_line.fish
 @echo (_print_filename (status filename))
 
 
@@ -50,28 +49,26 @@ end
 
 
 @test "_pure_prompt_first_line: print current directory, git, user@hostname (ssh-only), command duration" (
-    set --universal pure_enable_git true
-    set --universal pure_begin_prompt_with_current_directory true
+    set --global pure_enable_git true
+    set --global pure_begin_prompt_with_current_directory true
     _pure_prompt_first_line
 
     rm -rf /tmp/test
 ) = '/tmp/test master user@hostname 1s'
 
 @test "_pure_prompt_first_line: print user@hostname (ssh-only), current directory, git, command duration" (
-    set --universal pure_enable_git true
-    set --universal pure_begin_prompt_with_current_directory false
+    set --global pure_enable_git true
+    set --global pure_begin_prompt_with_current_directory false
     _pure_prompt_first_line
 
     rm -rf /tmp/test
 ) = 'user@hostname /tmp/test master 1s'
 
-if is_tests_runner # avoid destroying other user's configuration
-    @test "_pure_prompt_first_line: displays 'nemo@hostname' when inside container" (
+@test "_pure_prompt_first_line: displays 'nemo@hostname' when inside container" (
     function _pure_prompt_container; echo $USER'@hostname'; end
 
     string match --quiet --entire --regex "$USER@[\w]+" (_pure_prompt_first_line)
 ) $status -eq $SUCCESS
-end
 
 @test "_pure_prompt_first_line: show kubernetes context and namespace" (
     function _pure_prompt_k8s; echo 'context/namespace'; end

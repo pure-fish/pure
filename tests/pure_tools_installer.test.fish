@@ -2,6 +2,23 @@ source (status dirname)/fixtures/constants.fish
 source (status dirname)/../tools/installer.fish
 @echo (_print_filename (status filename))
 
+set --global PURE_REPO_DIR (path resolve (status dirname)/..)
+
+function _install_fisher \
+    --description "Fishtape 4 runs tests without the user's plugins, so install a pinned Fisher in the test's config"
+
+    set --local fisher_url https://raw.githubusercontent.com/jorgebucaran/fisher/4.4.8/functions/fisher.fish
+    mkdir -p $__fish_config_dir/functions
+    curl --silent --fail --location $fisher_url --output $__fish_config_dir/functions/fisher.fish
+end
+_install_fisher
+
+function _remove_fisher_plugins \
+    --description "Start from a clean Fisher state, e.g. after installing pure-fish/pure"
+
+    fish -c 'set --local plugins (fisher list); set --query plugins[1] && fisher remove $plugins' >/dev/null 2>&1
+end
+
 function remove_pure_files
     for file in $HOME/.config/fish/functions/_pure*.fish
         rm -rf "$file"
@@ -22,13 +39,11 @@ function before_each
     _purge_configs
     _disable_colors
 
-    if is_tests_runner # avoid destroying other user's configuration
-        rm -f $HOME/.config/fish/config.fish
-        touch $HOME/.config/fish/config.fish
-        remove_pure_files
-        remove_fish_prompt_files
-        echo '' >$HOME/.config/fish/config.fish
-    end
+    rm -f $HOME/.config/fish/config.fish
+    touch $HOME/.config/fish/config.fish
+    remove_pure_files
+    remove_fish_prompt_files
+    echo '' >$HOME/.config/fish/config.fish
 end
 
 before_each
@@ -121,80 +136,71 @@ before_each
     [ "$_pure_fresh_session" = true ]
 ) $status -eq $SUCCESS
 
-if is_tests_runner # avoid destroying other user's configuration
-    before_each
-    @test "installer: link configuration and functions to fish config directory" (
-        set install_directory (mktemp --directory)
-        pure_set_pure_install_path "$EMPTY" "$install_directory" >/dev/null
-        mkdir -p $PURE_INSTALL_DIR/{functions,conf.d}/
-        touch $PURE_INSTALL_DIR/functions/fake_prompt.fish
-        touch $PURE_INSTALL_DIR/conf.d/fake_config.fish
+before_each
+@test "installer: link configuration and functions to fish config directory" (
+    set install_directory (mktemp --directory)
+    pure_set_pure_install_path "$EMPTY" "$install_directory" >/dev/null
+    mkdir -p $PURE_INSTALL_DIR/{functions,conf.d}/
+    touch $PURE_INSTALL_DIR/functions/fake_prompt.fish
+    touch $PURE_INSTALL_DIR/conf.d/fake_config.fish
 
-        pure_symlinks_assets >/dev/null
+    pure_symlinks_assets >/dev/null
 
-        set --local active_prompt $FISH_CONFIG_DIR/functions/fake_prompt.fish
-        set --local pure_config $FISH_CONFIG_DIR/conf.d/fake_config.fish
-        test \
-            -r "$active_prompt" -a -L "$active_prompt" \
-            -a -r "$pure_config" -a -L "$pure_config"   # configs and functions are a readable symlink
-    ) $status -eq $SUCCESS
-end
+    set --local active_prompt $FISH_CONFIG_DIR/functions/fake_prompt.fish
+    set --local pure_config $FISH_CONFIG_DIR/conf.d/fake_config.fish
+    test \
+        -r "$active_prompt" -a -L "$active_prompt" \
+        -a -r "$pure_config" -a -L "$pure_config"   # configs and functions are a readable symlink
+) $status -eq $SUCCESS
 
-if is_tests_runner # avoid destroying other user's configuration
-    before_each
-    @test "installation methods: manually (with local installer)" (
-        source (status dirname)/../tools/installer.fish
-        and install_pure >/dev/null
-        for config in $PURE_INSTALL_DIR/conf.d/*
-            source $config
-        end
+before_each
+@test "installation methods: manually (with local installer)" (
+    source (status dirname)/../tools/installer.fish
+    and install_pure >/dev/null
+    for config in $PURE_INSTALL_DIR/conf.d/*
+        source $config
+    end
 
-        set --universal pure_symbol_prompt '>'  # using default ❯ break following tests
-        fish_prompt | string match --entire --quiet '>'
-    ) $status -eq $SUCCESS
-end
+    set --global pure_symbol_prompt '>'  # using default ❯ break following tests
+    fish_prompt | string match --entire --quiet '>'
+) $status -eq $SUCCESS
 
-if is_tests_runner # avoid destroying other user's configuration
-    before_each
-    @test "installation methods: manually (with published installer)" (
-        curl --silent --location git.io/pure-fish --output /tmp/installer.fish
-        and source /tmp/installer.fish
-        and install_pure >/dev/null
+before_each
+@test "installation methods: manually (with published installer)" (
+    curl --silent --location git.io/pure-fish --output /tmp/installer.fish
+    and source /tmp/installer.fish
+    and install_pure >/dev/null
 
-        set --universal pure_symbol_prompt '>'  # using default ❯ break following tests
-        fish_prompt | string match --entire --quiet '>'
-    ) $status -eq $SUCCESS
-end
+    set --global pure_symbol_prompt '>'  # using default ❯ break following tests
+    fish_prompt | string match --entire --quiet '>'
+) $status -eq $SUCCESS
 
-if is_tests_runner # avoid destroying other user's configuration
-    before_each
-    @test "installation methods: with fisher 4.x" (
-        fish -c 'fisher install pure-fish/pure' >/dev/null 2>&1
+before_each
+@test "installation methods: Fisher is available in nested shells" (
+    fish -c 'functions --query fisher'
+) $status -eq $SUCCESS
 
-        set --universal pure_symbol_prompt '>'  # using default ❯ break following tests
-        fish_prompt | string match --entire --quiet '>'
-    ) $status -eq $SUCCESS
-end
+before_each
+@test "installation methods: with fisher 4.x" (
+    fish -c 'fisher install pure-fish/pure >/dev/null 2>&1; fisher list' \
+    | string match --quiet pure-fish/pure
+) $status -eq $SUCCESS
 
-if is_tests_runner # avoid destroying other user's configuration
-    # don't move in different file otherwise there is a race conditions
-    before_each
-    @test "_pure_uninstall: handler file is source correctly" (
-        fish -c '\
-            cd $HOME
-            fisher install /tmp/. >/dev/null 2>&1 '\
-        | string match --entire --quiet 'source: Error encountered while sourcing file' \
-    ) $status = $FAILURE
-end
+# don't move in different file otherwise there is a race conditions
+before_each
+@test "_pure_uninstall: handler file is source correctly" (
+    _remove_fisher_plugins
+    fish -c "fisher install $PURE_REPO_DIR" 2>&1 \
+    | string match --entire --quiet 'source: Error encountered while sourcing file' \
+) $status = $FAILURE
 
-if is_tests_runner # avoid destroying other user's configuration
-    # don't move in different file otherwise there is a race conditions
-    before_each
-    @test "_pure_uninstall: uninstall handler is executed and remove config" (
-        fish -c "\
-            fisher install /tmp/.pure >/dev/null 2>&1; \
-            fisher remove /tmp/.pure >/dev/null 2>&1; \
-            set --names | grep -c -E '^pure_' \
-        "
-    ) = $NONE
-end
+# don't move in different file otherwise there is a race conditions
+before_each
+@test "_pure_uninstall: uninstall handler is executed and remove config" (
+    _remove_fisher_plugins
+    fish -c "\
+        fisher install $PURE_REPO_DIR >/dev/null 2>&1; \
+        fisher remove $PURE_REPO_DIR >/dev/null 2>&1; \
+        set --names | grep -c -E '^pure_' \
+    " | string match --regex '^\d+$' # ignore the install message of the Nix wrapper
+) = $NONE

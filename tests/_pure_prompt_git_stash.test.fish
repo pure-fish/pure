@@ -1,6 +1,5 @@
 source (status dirname)/fixtures/constants.fish
 source (status dirname)/mocks/spectra.fish
-source (status dirname)/../functions/_pure_prompt_git_stash.fish
 @echo (_print_filename (status filename))
 
 
@@ -28,7 +27,7 @@ end
 
 @test "_pure_prompt_git_stash: no indicator when no stash" (
     before_each
-    set --universal pure_symbol_git_stash '≡'
+    set --global pure_symbol_git_stash '≡'
     touch init.file
     git add init.file
     git commit --quiet --message 'mandatory initial commit'
@@ -38,7 +37,7 @@ end
 
 @test "_pure_prompt_git_stash: stashing file shows indicator" (
     before_each
-    set --universal pure_symbol_git_stash '≡'
+    set --global pure_symbol_git_stash '≡'
     touch init.file stash.file
     git add init.file
     git commit --quiet --message 'mandatory initial commit'
@@ -50,8 +49,8 @@ end
 
 @test "_pure_prompt_git_stash: show number of stash entries next to indicator" (
     before_each
-    set --universal pure_symbol_git_stash '≡'
-    set --universal pure_show_numbered_git_indicator true
+    set --global pure_symbol_git_stash '≡'
+    set --global pure_show_numbered_git_indicator true
     touch init.file stash1.file stash2.file
     git add init.file
     git commit --quiet --message 'mandatory initial commit'
@@ -72,8 +71,8 @@ end
     git stash --quiet
 
     _pure_unmock _pure_set_color # enable colors
-    set --universal pure_symbol_git_stash '≡'
-    set --universal pure_color_git_stash cyan
+    set --global pure_symbol_git_stash '≡'
+    set --global pure_color_git_stash cyan
 
     _pure_prompt_git_stash
 ) = (set_color cyan)' ≡'

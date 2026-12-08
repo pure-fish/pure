@@ -1,6 +1,4 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/_pure_set_default.fish
-source (status dirname)/../functions/_pure_prompt_aws_profile.fish
 @echo (_print_filename (status filename))
 
 function before_each
@@ -28,8 +26,8 @@ before_each
 
 before_each
 @test "_pure_prompt_aws_profile: print AWS_VAULT when present" (
-    set --universal pure_enable_aws_profile true
-    set --universal pure_symbol_aws_profile_prefix "🅰"
+    set --global pure_enable_aws_profile true
+    set --global pure_symbol_aws_profile_prefix "🅰"
     set --global AWS_VAULT my-vault
 
     _pure_prompt_aws_profile
@@ -37,8 +35,8 @@ before_each
 
 before_each
 @test "_pure_prompt_aws_profile: print AWS_PROFILE when present" (
-    set --universal pure_enable_aws_profile true
-    set --universal pure_symbol_aws_profile_prefix "🅰"
+    set --global pure_enable_aws_profile true
+    set --global pure_symbol_aws_profile_prefix "🅰"
     set --global AWS_PROFILE my-profile
 
     _pure_prompt_aws_profile
@@ -47,8 +45,8 @@ before_each
 
 before_each
 @test "_pure_prompt_aws_profile: print only AWS_VAULT when vault and profile are present" (
-    set --universal pure_enable_aws_profile true
-    set --universal pure_symbol_aws_profile_prefix "🅰"
+    set --global pure_enable_aws_profile true
+    set --global pure_symbol_aws_profile_prefix "🅰"
     set --global AWS_VAULT my-vault
     set --global AWS_PROFILE my-profile
 

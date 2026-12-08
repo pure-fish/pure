@@ -1,6 +1,4 @@
 source (status dirname)/fixtures/constants.fish
-source (status dirname)/../functions/_pure_prompt_ssh.fish
-source (status dirname)/../functions/_pure_user_at_host.fish
 @echo (_print_filename (status filename))
 
 
@@ -28,7 +26,7 @@ before_each
 @test "_pure_prompt_ssh: displays ssh prefix when SSH connection detected" (
     set SSH_CONNECTION 127.0.0.1 56422 127.0.0.1 22
     function id; echo 'user'; end  # mock
-    set --universal pure_symbol_ssh_prefix "ssh:/"
+    set --global pure_symbol_ssh_prefix "ssh:/"
 
     string match --quiet --regex 'ssh:/' (_pure_prompt_ssh)
 ) $status -eq $SUCCESS
