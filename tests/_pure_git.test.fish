@@ -34,7 +34,7 @@ function _make_file_stat_dirty
     git add file.txt
     git commit --quiet --message 'add file'
     rm -f $marker
-    touch -d 2000-01-01 file.txt # stat change forces Git to re-read the content
+    touch -t 200001010000 file.txt # stat change forces Git to re-read the content
 end
 
 before_each
@@ -53,7 +53,7 @@ before_each
 after_each
 
 @test "_pure_git: every prompt function calls git through _pure_git" (
-    grep --recursive --line-number --extended-regexp '(^|[^_])\bcommand git\b' \
+    grep -rnE '(^|[^_[:alnum:]])command git( |$)' \
         (status dirname)/../functions/ \
         | string match --invert --regex '/_pure_git\.fish:' \
         | count
@@ -128,7 +128,7 @@ before_each
 after_each
 
 @test "_pure_git: no caller passes an option before the subcommand (filter lookup reads \$argv[1])" (
-    grep --recursive --line-number --extended-regexp '\b_pure_git +-' \
+    grep -rnE '(^|[^[:alnum:]_])_pure_git +-' \
         (status dirname)/../functions/ \
         | count
 ) = 0

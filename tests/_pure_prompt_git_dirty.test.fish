@@ -122,7 +122,7 @@ before_each
     git add .gitattributes file.txt
     git commit --quiet --message 'add filtered file'
     rm -f $marker
-    touch -d '2000-01-01' file.txt # stat change forces Git to re-read the content
+    touch -t 200001010000 file.txt # stat change forces Git to re-read the content
 
     _pure_prompt_git_dirty >/dev/null 2>&1
     test -e $marker
