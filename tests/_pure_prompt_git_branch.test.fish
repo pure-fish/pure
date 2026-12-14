@@ -1,4 +1,5 @@
 source (status dirname)/fixtures/constants.fish
+source (status dirname)/../functions/_pure_git.fish
 source (status dirname)/mocks/spectra.fish
 source (status dirname)/../functions/_pure_prompt_git_branch.fish
 source (status dirname)/../functions/_pure_parse_git_branch.fish
