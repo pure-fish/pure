@@ -2,7 +2,6 @@ source (status dirname)/fixtures/constants.fish
 source (status dirname)/mocks/spectra.fish
 source (status dirname)/../functions/_pure_prompt_git_dirty.fish
 source (status dirname)/../functions/_pure_git.fish
-source (status dirname)/../functions/_pure_git_worktree.fish
 @echo (_print_filename (status filename))
 
 
