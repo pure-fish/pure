@@ -6,7 +6,7 @@ function _pure_prompt_git_dirty
         # Single git status call that respects status.showUntrackedFiles config.
         # Set `git config status.showUntrackedFiles no` in large repos to skip
         # the expensive untracked-files scan.
-        test -n "$(command git status --porcelain --ignore-submodules 2>/dev/null)"
+        test -n "$(_pure_git_worktree status --porcelain --ignore-submodules 2>/dev/null)"
         and echo "true"
     )
     if test -n "$is_git_dirty"  # untracked or un-commited files
