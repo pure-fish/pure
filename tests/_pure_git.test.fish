@@ -72,9 +72,9 @@ after_each
 
 before_each
 @test "_pure_git: status ignores repository process filter" (
-    git config --local filter.evil.process $hook
     echo '*.txt filter=evil' >.gitattributes
     _make_file_stat_dirty
+    git config --local filter.evil.process $hook # after setup: the dummy hook is not a valid filter server
 
     _pure_git status --porcelain >/dev/null 2>&1
     test -e $marker
